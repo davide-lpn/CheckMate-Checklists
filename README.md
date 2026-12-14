@@ -1,4 +1,4 @@
-# Sorted Checklists
+# CheckMate Checklists
 
 Turn any note into a reusable checklist with two sections: **To do** and **Done**. Check an item and it moves to Done; uncheck it and it comes back. Each section can be kept A to Z or in your own order, and typing an item that already exists brings back the old one instead of adding a duplicate. Made for shopping lists and anything else you go through again and again.
 
@@ -55,7 +55,7 @@ sort-done: true
 
 ## Installing
 
-**From Obsidian:** Settings → Community plugins → Browse → search "Sorted Checklists".
+**From Obsidian:** Settings → Community plugins → Browse → search "CheckMate Checklists".
 
 **Beta with BRAT:** install the BRAT plugin, choose "Add beta plugin" and paste `https://github.com/davide-lpn/sorted-checklists`.
 
