@@ -11,7 +11,8 @@ import {
 	TFile,
 } from "obsidian";
 import { applyLines, buildEditorExtension } from "./editor";
-import { hasSections, setSectionChecked, sortChecklist, SortOptions } from "./sort";
+import { hasSections, mergeDuplicates, setSectionChecked, sortChecklist, SortOptions } from "./sort";
+import { ExistingItemSuggest } from "./suggest";
 
 interface SortedChecklistsSettings {
 	todoHeading: string;
@@ -43,6 +44,7 @@ export default class SortedChecklistsPlugin extends Plugin {
 		this.addSettingTab(new SortedChecklistsSettingTab(this.app, this));
 
 		this.registerEditorExtension(buildEditorExtension(this));
+		this.registerEditorSuggest(new ExistingItemSuggest(this.app, this));
 
 		this.addCommand({
 			id: "sort-current-note",
@@ -156,9 +158,13 @@ export default class SortedChecklistsPlugin extends Plugin {
 	 */
 	sortEditor(editor: Editor, file: TFile | null, known?: Set<number>): boolean {
 		const oldText = editor.getValue();
-		const result = sortChecklist(oldText, this.sortOptions(file), known);
-		if (!result.changed) return false;
-		applyLines(editor, oldText, result.text, result.lineMap);
+		const opts = this.sortOptions(file);
+		// A new item typed with the same text as an existing one replaces the existing one (no duplicates).
+		const merged = known ? mergeDuplicates(oldText, opts, known) : null;
+		const result = sortChecklist(merged?.text ?? oldText, opts, merged?.known ?? known);
+		if (result.text === oldText) return false;
+		const lineMap = merged ? merged.lineMap.map((m) => (m >= 0 ? (result.lineMap[m] ?? -1) : -1)) : result.lineMap;
+		applyLines(editor, oldText, result.text, lineMap);
 		return true;
 	}
 

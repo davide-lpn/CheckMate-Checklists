@@ -1,10 +1,20 @@
 # Sorted Checklists
 
-Turn a note into a two-section checklist: open items under **To do**, checked items under **Done**. Each section can be kept sorted A to Z or in your own order, and you can drag items where you want them. Great for shopping lists you reuse every week.
+Turn any note into a reusable checklist with two sections: **To do** and **Done**. Check an item and it moves to Done; uncheck it and it comes back. Each section can be kept A to Z or in your own order, and typing an item that already exists brings back the old one instead of adding a duplicate. Made for shopping lists and anything else you go through again and again.
 
 <!-- screenshot.gif goes here -->
 
-## What it does
+## Highlights
+
+- **Both sections stay tidy.** Not only the open items: the Done section is sorted too, so next week's shopping list is easy to scan.
+- **A to Z or your own order, per section and per note.** A small "A–Z" button next to each heading switches sorting on or off, just for that section of that note.
+- **No duplicates.** While you type a new item, the plugin suggests items already in the list (in either section). Pick one and the existing item moves to where you are, with its sub-items. Typing the exact same text merges it too.
+- **Drag and drop anywhere,** even across sections: dropping an item into Done checks it, dropping it into To do unchecks it.
+- **Check all / Uncheck all** buttons for each section: finish a list in one tap, or reset it for the next trip.
+- **Works the same on desktop and mobile,** with touch-friendly drag handles.
+- **Plain Markdown.** Your note stays a normal checklist with two headings and two properties. Turn the plugin off and nothing is lost.
+
+## How it looks
 
 ```markdown
 ---
@@ -20,23 +30,20 @@ sort-done: true
 - [x] Milk
 ```
 
-- **Check an item** and it moves to **Done**. Uncheck it and it goes back to **To do**.
-- **A to Z or your own order, per section and per note.** Click the "A–Z" button at the end of the To do or Done heading to switch sorting on or off for that section. The choice is saved in the note's properties (`sort-todo`, `sort-done`).
-  - With A to Z on, the section is sorted alphabetically. Case and accents are ignored, and numbers sort naturally (2 before 10).
-  - With A to Z off, the section keeps your order. New items, and items arriving from the other section, go to the top.
-- **Check all / Uncheck all:** the "Check all" button next to the To do heading checks every item and moves it to Done. The "Uncheck all" button next to Done moves everything back to To do, handy for starting the next shopping trip. Both can be undone with Ctrl/Cmd+Z.
-- **Drag and drop:** grab the ⠿ handle before an item and drop it anywhere in either section. Dropping it in the other section checks or unchecks it. Works with mouse and touch.
-- Sub-items move with their parent item.
-- A new or edited item is placed when you leave the line, so nothing jumps while you type.
-- Notes without the list property are never touched.
+## Details
 
-Works on desktop and mobile.
+- **Sorting:** A to Z ignores case and accents, and numbers sort naturally (2 before 10). The choice is saved in the note's properties `sort-todo` and `sort-done` (`true` = A to Z).
+- **Your own order:** with A to Z off, the plugin keeps the order you set. New items, and items arriving from the other section, go to the top.
+- **Sub-items** always move with their parent item.
+- **No jumping while you type:** a new or edited item is placed when you leave the line.
+- **Undo:** check all, uncheck all and every move can be undone with Ctrl/Cmd+Z.
+- **Safe:** notes without the list property are never touched.
 
 ## Usage
 
-1. Open a note and run **Turn this note into a sorted list** from the command palette, or click the checklist icon in the ribbon. This adds the properties (with A to Z off in both sections).
+1. Open a note and run **Turn this note into a sorted list** from the command palette, or click the checklist icon in the ribbon.
 2. Write your items as checkboxes under `## To do`.
-3. Turn A to Z on or off with the buttons next to the headings.
+3. Use the buttons next to the headings to switch A to Z on or off, or to check or uncheck everything.
 
 **Sort this list now** re-sorts the current note on demand.
 

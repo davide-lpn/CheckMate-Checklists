@@ -1,9 +1,9 @@
 {
 	"id": "sorted-checklists",
 	"name": "Sorted Checklists",
-	"version": "0.4.1",
+	"version": "0.5.0",
 	"minAppVersion": "1.8.0",
-	"description": "Move checked items to their own section and keep each section in your own order or sorted A to Z, chosen per note. Drag items anywhere, even between sections. Ideal for shopping lists.",
+	"description": "Turn notes into reusable checklists: checked items move to a Done section, each section sorted A to Z or kept in your own order. Autocomplete reuses existing items, so no duplicates. Drag and drop, check all, mobile ready.",
 	"author": "Davide",
 	"fundingUrl": "https://paypal.me/davidealpini",
 	"isDesktopOnly": false

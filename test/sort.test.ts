@@ -91,3 +91,29 @@ test("check all / uncheck all per section", () => {
   const az = setSectionChecked(t, "todo", { ...manual, doneAZ: true });
   assert.equal(az.text.split("\n").slice(3, 7).join("|"), "- [x] a|- [x] b|  - [ ] child|- [x] c");
 });
+
+import { findMatches, pullExisting, mergeDuplicates } from "../src/sort.ts";
+
+test("findMatches ignores case/accents, ranks exact first", () => {
+  const t = ["## To do", "- [ ] Latte intero", "- [ ] new", "", "## Done", "- [x] latte", "- [x] caffè"].join("\n");
+  const m = findMatches(t, "LAT", 2, opts);
+  assert.deepEqual(m.map((x) => x.text), ["latte", "Latte intero"]);
+  assert.equal(findMatches(t, "latte", 2, opts)[0].exact, true);
+  assert.deepEqual(findMatches(t, "caffe", 2, opts).map((x) => x.section), ["done"]);
+});
+
+test("pullExisting moves item from Done to the typing line, unchecked", () => {
+  const t = ["## To do", "- [ ] pane", "- [ ] lat", "", "## Done", "- [x] latte", "  - parzialmente scremato"].join("\n");
+  const r = pullExisting(t, 2, 5, opts)!;
+  assert.equal(r.text, ["## To do", "- [ ] pane", "- [ ] latte", "  - parzialmente scremato", "", "## Done"].join("\n"));
+  assert.equal(r.at, 2);
+});
+
+test("mergeDuplicates: typed exact duplicate replaced by the existing one", () => {
+  const t = ["## To do", "- [ ] Latte", "- [ ] pane", "", "## Done", "- [x] latte"].join("\n");
+  const r = mergeDuplicates(t, manual, new Set([2, 5]));
+  assert.equal(r.text, ["## To do", "- [ ] latte", "- [ ] pane", "", "## Done"].join("\n"));
+  assert.deepEqual([...r.known], [2]);
+  const none = mergeDuplicates(t, manual, new Set([1, 2, 5]));
+  assert.equal(none.text, t);
+});

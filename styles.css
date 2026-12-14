@@ -82,3 +82,14 @@
 	color: var(--text-normal);
 	background-color: var(--background-modifier-hover);
 }
+
+.sorted-checklists-suggestion {
+	display: flex;
+	justify-content: space-between;
+	gap: 1em;
+}
+
+.sorted-checklists-suggestion-section {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}

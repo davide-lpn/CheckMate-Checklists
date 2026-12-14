@@ -331,3 +331,116 @@ export function setSectionChecked(text: string, section: "todo" | "done", opts: 
 	const result = sortChecklist(out.join("\n"), opts);
 	return { ...result, changed: result.text !== text };
 }
+
+/** Text of an item for matching: lower case, no accents, single spaces. */
+export function matchKey(line: string): string {
+	return sortKey(line)
+		.normalize("NFD")
+		.replace(/[̀-ͯ]/g, "")
+		.toLowerCase()
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+export interface ExistingItem {
+	line: number; // 0-based line index
+	text: string; // item text without the checkbox
+	section: "todo" | "done";
+	exact: boolean;
+}
+
+/** Items in the two sections whose text contains `query` (exact and prefix matches first). */
+export function findMatches(text: string, query: string, skipLine: number, opts: SortOptions, limit = 8): ExistingItem[] {
+	const q = matchKey(`- [ ] ${query}`);
+	if (!q) return [];
+	const lines = text.split("\n");
+	const found: (ExistingItem & { rank: number })[] = [];
+	lines.forEach((line, i) => {
+		if (i === skipLine || !TASK_RE.test(line)) return;
+		const section = sectionBefore(lines, i, opts);
+		if (!section) return;
+		const key = matchKey(line);
+		if (!key) return;
+		const at = key.indexOf(q);
+		if (at < 0) return;
+		const exact = key === q;
+		found.push({ line: i, text: sortKey(line), section, exact, rank: exact ? 0 : at === 0 ? 1 : 2 });
+	});
+	found.sort((a, b) => a.rank - b.rank || a.text.localeCompare(b.text));
+	return found.slice(0, limit).map(({ rank: _rank, ...rest }) => rest);
+}
+
+/**
+ * Replaces the line being typed (`current`) with an existing item (`existing`, with its children),
+ * removing the item from where it was. Its checkbox is set to match the section of `current`.
+ */
+export function pullExisting(
+	text: string,
+	current: number,
+	existing: number,
+	opts: SortOptions,
+): { text: string; lineMap: number[]; at: number } | null {
+	const lines = text.split("\n");
+	if (current === existing || !TASK_RE.test(lines[existing])) return null;
+	const target = sectionBefore(lines, current, opts);
+	if (!target) return null;
+	const end = itemEnd(lines, existing);
+	if (current > existing && current <= end) return null;
+	const block = lines.map((_, i) => i).slice(existing, end + 1);
+	const order: number[] = [];
+	lines.forEach((_, i) => {
+		if (i >= existing && i <= end) return;
+		if (i === current) order.push(...block);
+		else order.push(i);
+	});
+	const out = order.map((i) => lines[i]);
+	const at = order.indexOf(existing);
+	out[at] = out[at].replace(/^([-*+] \[)(.)(\])/, (_m, a: string, _s: string, b: string) =>
+		`${a}${target === "done" ? "x" : " "}${b}`,
+	);
+	const lineMap = new Array<number>(lines.length).fill(-1);
+	order.forEach((orig, i) => (lineMap[orig] = i));
+	lineMap[current] = at;
+	return { text: out.join("\n"), lineMap, at };
+}
+
+/**
+ * When a new item (not in `known`) has exactly the same text as an existing item, the existing
+ * item takes its place instead of keeping a duplicate. Returns the merged text, a line map from
+ * the input, and the known set for the result (merged items count as new).
+ */
+export function mergeDuplicates(
+	text: string,
+	opts: SortOptions,
+	known: Set<number>,
+): { text: string; lineMap: number[]; known: Set<number> } {
+	let cur = text;
+	let map = text.split("\n").map((_, i) => i);
+	let kn = new Set(known);
+	for (let guard = 0; guard < 100; guard++) {
+		const lines = cur.split("\n");
+		let merged = false;
+		for (let i = 0; i < lines.length && !merged; i++) {
+			if (kn.has(i) || !TASK_RE.test(lines[i]) || !sectionBefore(lines, i, opts)) continue;
+			const key = matchKey(lines[i]);
+			if (!key) continue;
+			const twin = lines.findIndex(
+				(l, j) => j !== i && kn.has(j) && TASK_RE.test(l) && sectionBefore(lines, j, opts) && matchKey(l) === key,
+			);
+			if (twin < 0) continue;
+			const r = pullExisting(cur, i, twin, opts);
+			if (!r) continue;
+			const next = new Set<number>();
+			kn.forEach((k) => {
+				const m = r.lineMap[k];
+				if (m >= 0 && k !== twin) next.add(m);
+			});
+			kn = next;
+			map = map.map((m) => (m >= 0 ? r.lineMap[m] : -1));
+			cur = r.text;
+			merged = true;
+		}
+		if (!merged) break;
+	}
+	return { text: cur, lineMap: map, known: kn };
+}
