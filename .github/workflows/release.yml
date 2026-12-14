@@ -1,6 +1,11 @@
 name: Release plugin
 
+# Runs when a release is published on GitHub (its tag must equal the
+# manifest version, e.g. 0.3.0). Builds the plugin and attaches
+# main.js, manifest.json and styles.css to that release.
 on:
+  release:
+    types: [published]
   push:
     tags:
       - "*"
@@ -24,10 +29,12 @@ jobs:
         run: |
           v=$(node -p "require('./manifest.json').version")
           [ "$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} != manifest $v"; exit 1; }
-      - name: Create release
+      - name: Upload release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           files="main.js manifest.json"
           [ -f styles.css ] && files="$files styles.css"
-          gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --generate-notes $files
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 \
+            || gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --generate-notes
+          gh release upload "${GITHUB_REF_NAME}" $files --clobber
