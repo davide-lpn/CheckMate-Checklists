@@ -57,7 +57,7 @@ sort-done: true
 
 **From Obsidian:** Settings → Community plugins → Browse → search "CheckMate Checklists".
 
-**Beta with BRAT:** install the BRAT plugin, choose "Add beta plugin" and paste `https://github.com/davide-lpn/checkmate-checklists`.
+**Beta with BRAT:** install the BRAT plugin, choose "Add beta plugin" and paste `https://github.com/davide-lpn/CheckMate-Checklists`.
 
 **Manually:** download `main.js`, `manifest.json` and `styles.css` from the latest release into `<vault>/.obsidian/plugins/checkmate-checklists/`.
 
