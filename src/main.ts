@@ -6,6 +6,7 @@ import {
 	Plugin,
 	PluginSettingTab,
 	Setting,
+	SettingDefinitionItem,
 	TAbstractFile,
 	TFile,
 } from "obsidian";
@@ -232,6 +233,67 @@ class SortedChecklistsSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
+	/** Declarative settings (Obsidian 1.13+), so they show up in settings search. */
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				type: "group",
+				heading: "Which notes",
+				items: [
+					{
+						name: "Property name",
+						desc: "Notes are sorted only when they have this property with the value below.",
+						control: { type: "text", key: "propertyKey", defaultValue: DEFAULT_SETTINGS.propertyKey },
+					},
+					{
+						name: "Property value",
+						control: { type: "text", key: "propertyValue", defaultValue: DEFAULT_SETTINGS.propertyValue },
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Sections",
+				items: [
+					{
+						name: "Open items heading",
+						desc: "Unchecked items are kept under this heading.",
+						control: { type: "text", key: "todoHeading", defaultValue: DEFAULT_SETTINGS.todoHeading },
+					},
+					{
+						name: "Checked items heading",
+						desc: "Checked items are moved under this heading.",
+						control: { type: "text", key: "doneHeading", defaultValue: DEFAULT_SETTINGS.doneHeading },
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Sorting",
+				items: [
+					{
+						name: "Language for sorting",
+						desc: "A language code such as en or it. Leave empty to use the device language.",
+						aliases: ["locale", "alphabetical"],
+						control: { type: "text", key: "locale", placeholder: "Device language" },
+					},
+				],
+			},
+		];
+	}
+
+	getControlValue(key: string): unknown {
+		return this.plugin.settings[key as keyof SortedChecklistsSettings];
+	}
+
+	async setControlValue(key: string, value: unknown) {
+		if (key in DEFAULT_SETTINGS && typeof value === "string") {
+			this.plugin.settings[key as keyof SortedChecklistsSettings] = value;
+			await this.plugin.saveSettings();
+		}
+	}
+
+	/** Fallback for Obsidian versions before 1.13, which don't use getSettingDefinitions(). */
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
