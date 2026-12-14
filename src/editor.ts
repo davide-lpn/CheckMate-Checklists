@@ -10,6 +10,8 @@ export interface ListHost {
 	sortEditor(editor: Editor, file: TFile | null, known?: Set<number>): boolean;
 	noteSeen(file: TFile): void;
 	toggleSectionAZ(file: TFile, section: "todo" | "done"): Promise<void>;
+	/** Checks every item of the open section, or unchecks every item of the checked section. */
+	setSectionChecked(editor: Editor, file: TFile, section: "todo" | "done"): void;
 }
 
 /** Replaces only the lines that differ, and keeps the cursor on the line it was on (via lineMap). */
@@ -88,6 +90,37 @@ class AzWidget extends WidgetType {
 			e.preventDefault();
 			e.stopPropagation();
 			this.onToggle(this.section);
+		});
+		return el;
+	}
+	ignoreEvent() {
+		return true;
+	}
+}
+
+/** The "Check all" / "Uncheck all" button drawn at the end of each section heading. */
+class AllWidget extends WidgetType {
+	constructor(
+		private readonly section: "todo" | "done",
+		private readonly onClick: (section: "todo" | "done") => void,
+	) {
+		super();
+	}
+	eq(other: WidgetType) {
+		return other instanceof AllWidget && other.section === this.section;
+	}
+	toDOM() {
+		const label = this.section === "todo" ? "Check all" : "Uncheck all";
+		const el = createSpan({ cls: "sorted-checklists-all", text: label });
+		el.setAttribute(
+			"aria-label",
+			this.section === "todo" ? "Check every item in this section" : "Uncheck every item in this section",
+		);
+		el.addEventListener("mousedown", (e) => e.preventDefault());
+		el.addEventListener("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			this.onClick(this.section);
 		});
 		return el;
 	}
@@ -233,6 +266,7 @@ export function buildEditorExtension(host: ListHost) {
 				const lines = doc.toString().split("\n");
 				const opts = host.sortOptions(file);
 				const toggle = (section: "todo" | "done") => void host.toggleSectionAZ(file, section);
+				const setAll = (section: "todo" | "done") => this.setAll(section);
 				const builder = new RangeSetBuilder<Decoration>();
 				for (const { from, to } of this.view.visibleRanges) {
 					for (let pos = from; pos <= to; ) {
@@ -245,12 +279,23 @@ export function buildEditorExtension(host: ListHost) {
 								const on = section === "todo" ? !!opts.todoAZ : !!opts.doneAZ;
 								const widget = new AzWidget(section, on, toggle);
 								builder.add(line.to, line.to, Decoration.widget({ widget, side: 1 }));
+								const all = new AllWidget(section, setAll);
+								builder.add(line.to, line.to, Decoration.widget({ widget: all, side: 2 }));
 							}
 						}
 						pos = line.to + 1;
 					}
 				}
 				return builder.finish();
+			}
+
+			setAll(section: "todo" | "done") {
+				const file = this.file();
+				const editor = this.view.state.field(editorInfoField, false)?.editor;
+				if (!file || !editor) return;
+				host.setSectionChecked(editor, file, section);
+				this.resetKnown();
+				this.dirty = false;
 			}
 
 			startDrag(handle: HTMLElement, e: PointerEvent) {

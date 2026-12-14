@@ -314,3 +314,20 @@ export function moveItem(
 	order.forEach((orig, i) => (lineMap[orig] = i));
 	return { text: out.join("\n"), lineMap };
 }
+
+/**
+ * Ticks every item in the open section (section "todo") or unticks every item in the checked
+ * section (section "done"), then sorts, which moves them all to the other section.
+ */
+export function setSectionChecked(text: string, section: "todo" | "done", opts: SortOptions): SortResult {
+	const lines = text.split("\n");
+	const out = lines.map((line, i) => {
+		if (!TASK_RE.test(line) || sectionBefore(lines, i, opts) !== section) return line;
+		return line.replace(/^([-*+] \[)(.)(\])/, (_m, a: string, s: string, b: string) => {
+			if (section === "todo") return s === " " ? `${a}x${b}` : `${a}${s}${b}`;
+			return `${a} ${b}`;
+		});
+	});
+	const result = sortChecklist(out.join("\n"), opts);
+	return { ...result, changed: result.text !== text };
+}

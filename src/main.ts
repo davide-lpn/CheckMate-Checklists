@@ -10,7 +10,7 @@ import {
 	TFile,
 } from "obsidian";
 import { applyLines, buildEditorExtension } from "./editor";
-import { hasSections, sortChecklist, SortOptions } from "./sort";
+import { hasSections, setSectionChecked, sortChecklist, SortOptions } from "./sort";
 
 interface SortedChecklistsSettings {
 	todoHeading: string;
@@ -159,6 +159,12 @@ export default class SortedChecklistsPlugin extends Plugin {
 		if (!result.changed) return false;
 		applyLines(editor, oldText, result.text, result.lineMap);
 		return true;
+	}
+
+	setSectionChecked(editor: Editor, file: TFile, section: SectionName) {
+		const oldText = editor.getValue();
+		const result = setSectionChecked(oldText, section, this.sortOptions(file));
+		if (result.changed) applyLines(editor, oldText, result.text, result.lineMap);
 	}
 
 	private isOpenInEditor(file: TFile): boolean {

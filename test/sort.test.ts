@@ -79,3 +79,15 @@ test("moveItem across sections ticks and carries children", () => {
   assert.equal(sectionBefore(t.split("\n"), 6, opts), "done");
   assert.equal(sectionBefore(t.split("\n"), 5, opts), "todo");
 });
+
+import { setSectionChecked } from "../src/sort.ts";
+
+test("check all / uncheck all per section", () => {
+  const t = ["## To do", "- [ ] b", "  - [ ] child", "- [ ] a", "", "## Done", "- [x] c", "", "## Notes", "- [ ] z"].join("\n");
+  const all = setSectionChecked(t, "todo", manual);
+  assert.equal(all.text, ["## To do", "", "## Done", "- [x] b", "  - [ ] child", "- [x] a", "- [x] c", "", "## Notes", "- [ ] z"].join("\n"));
+  const back = setSectionChecked(all.text, "done", manual);
+  assert.equal(back.text, ["## To do", "- [ ] b", "  - [ ] child", "- [ ] a", "- [ ] c", "", "## Done", "", "## Notes", "- [ ] z"].join("\n"));
+  const az = setSectionChecked(t, "todo", { ...manual, doneAZ: true });
+  assert.equal(az.text.split("\n").slice(3, 7).join("|"), "- [x] a|- [x] b|  - [ ] child|- [x] c");
+});

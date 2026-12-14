@@ -24,6 +24,7 @@ sort-done: true
 - **A to Z or your own order, per section and per note.** Click the "A–Z" button at the end of the To do or Done heading to switch sorting on or off for that section. The choice is saved in the note's properties (`sort-todo`, `sort-done`).
   - With A to Z on, the section is sorted alphabetically. Case and accents are ignored, and numbers sort naturally (2 before 10).
   - With A to Z off, the section keeps your order. New items, and items arriving from the other section, go to the top.
+- **Check all / Uncheck all:** the "Check all" button next to the To do heading checks every item and moves it to Done. The "Uncheck all" button next to Done moves everything back to To do, handy for starting the next shopping trip. Both can be undone with Ctrl/Cmd+Z.
 - **Drag and drop:** grab the ⠿ handle before an item and drop it anywhere in either section. Dropping it in the other section checks or unchecks it. Works with mouse and touch.
 - Sub-items move with their parent item.
 - A new or edited item is placed when you leave the line, so nothing jumps while you type.

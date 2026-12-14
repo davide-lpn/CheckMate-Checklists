@@ -1,7 +1,7 @@
 {
 	"id": "sorted-checklists",
 	"name": "Sorted Checklists",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"minAppVersion": "1.8.0",
 	"description": "Move checked items to their own section and keep each section in your own order or sorted A to Z, chosen per note. Drag items anywhere, even between sections. Ideal for shopping lists.",
 	"author": "Davide",

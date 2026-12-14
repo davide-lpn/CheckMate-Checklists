@@ -61,3 +61,24 @@
 	background-color: var(--interactive-accent);
 	border-color: var(--interactive-accent);
 }
+
+.sorted-checklists-all {
+	display: inline-block;
+	margin-inline-start: 0.4em;
+	padding: 0 0.45em;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+	line-height: 1.6;
+	vertical-align: middle;
+	color: var(--text-muted);
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.sorted-checklists-all:hover {
+	color: var(--text-normal);
+	background-color: var(--background-modifier-hover);
+}
