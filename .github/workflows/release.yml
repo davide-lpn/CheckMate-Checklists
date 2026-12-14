@@ -1,40 +1,53 @@
 name: Release plugin
 
-# Runs when a release is published on GitHub (its tag must equal the
-# manifest version, e.g. 0.3.0). Builds the plugin and attaches
-# main.js, manifest.json and styles.css to that release.
+# A new release is made automatically when manifest.json on main has a
+# version that has no release yet (bump the version, push, done).
+# It can also be started by hand from the Actions tab.
 on:
-  release:
-    types: [published]
   push:
-    tags:
-      - "*"
+    branches: [main]
+    paths: [manifest.json]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Build
+      - name: Read version
+        id: v
+        run: echo "version=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Skip if this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check versions.json lists this version
+        if: steps.check.outputs.exists == 'false'
+        run: node -e "const v=require('./manifest.json').version; if(!require('./versions.json')[v]) { console.error('versions.json is missing ' + v); process.exit(1); }"
+      - name: Build and test
+        if: steps.check.outputs.exists == 'false'
         run: |
           npm ci
+          npm test
           npm run build
-      - name: Check tag matches manifest version
-        run: |
-          v=$(node -p "require('./manifest.json').version")
-          [ "$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} != manifest $v"; exit 1; }
-      - name: Upload release assets
+      - name: Create release
+        if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           files="main.js manifest.json"
           [ -f styles.css ] && files="$files styles.css"
-          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 \
-            || gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --generate-notes
-          gh release upload "${GITHUB_REF_NAME}" $files --clobber
+          gh release create "${{ steps.v.outputs.version }}" --target "$GITHUB_SHA" \
+            --title "${{ steps.v.outputs.version }}" --generate-notes $files
