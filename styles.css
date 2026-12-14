@@ -1,0 +1,63 @@
+.sorted-checklists-handle {
+	display: inline-block;
+	width: 1em;
+	margin-inline-end: 0.25em;
+	color: var(--text-faint);
+	cursor: grab;
+	opacity: 0;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	touch-action: none;
+	transition: opacity 0.15s;
+}
+
+.cm-line:hover .sorted-checklists-handle,
+.is-mobile .sorted-checklists-handle,
+.sorted-checklists-dragging .sorted-checklists-handle {
+	opacity: 0.7;
+}
+
+.sorted-checklists-dragging,
+.sorted-checklists-dragging .sorted-checklists-handle {
+	cursor: grabbing;
+}
+
+.sorted-checklists-drop-indicator {
+	position: fixed;
+	top: var(--sorted-checklists-top, 0);
+	left: var(--sorted-checklists-left, 0);
+	width: var(--sorted-checklists-width, 0);
+	height: 2px;
+	margin-top: -1px;
+	background-color: var(--interactive-accent);
+	pointer-events: none;
+	z-index: var(--layer-popover);
+	display: none;
+}
+
+.sorted-checklists-drop-indicator.is-visible {
+	display: block;
+}
+
+.sorted-checklists-az {
+	display: inline-block;
+	margin-inline-start: 0.6em;
+	padding: 0 0.45em;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+	line-height: 1.6;
+	vertical-align: middle;
+	color: var(--text-faint);
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.sorted-checklists-az.is-on {
+	color: var(--text-on-accent);
+	background-color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
