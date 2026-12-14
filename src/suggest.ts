@@ -55,7 +55,7 @@ export class ExistingItemSuggest extends EditorSuggest<Suggestion> {
 	}
 
 	renderSuggestion(s: Suggestion, el: HTMLElement) {
-		el.addClass("sorted-checklists-suggestion");
+		el.addClass("checkmate-checklists-suggestion");
 		if (s.kind === "new") {
 			el.createDiv({ text: `New item: ${s.text}` });
 			return;
@@ -63,7 +63,7 @@ export class ExistingItemSuggest extends EditorSuggest<Suggestion> {
 		const opts = this.host.sortOptions(this.context?.file ?? null);
 		el.createDiv({ text: s.item.text });
 		el.createDiv({
-			cls: "sorted-checklists-suggestion-section",
+			cls: "checkmate-checklists-suggestion-section",
 			text: s.item.section === "done" ? opts.doneHeading : opts.todoHeading,
 		});
 	}

@@ -1,6 +1,6 @@
 {
-  "name": "sorted-checklists",
-  "version": "0.5.1",
+  "name": "checkmate-checklists",
+  "version": "0.6.0",
   "description": "",
   "scripts": {
     "dev": "node esbuild.config.mjs",

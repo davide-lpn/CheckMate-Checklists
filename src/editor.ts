@@ -56,7 +56,7 @@ class HandleWidget extends WidgetType {
 		return other instanceof HandleWidget;
 	}
 	toDOM() {
-		const el = createSpan({ cls: "sorted-checklists-handle", text: "⠿" });
+		const el = createSpan({ cls: "checkmate-checklists-handle", text: "⠿" });
 		el.setAttribute("aria-label", "Drag to move");
 		el.addEventListener("pointerdown", (e) => this.onStart(el, e));
 		return el;
@@ -79,7 +79,7 @@ class AzWidget extends WidgetType {
 		return other instanceof AzWidget && other.section === this.section && other.on === this.on;
 	}
 	toDOM() {
-		const el = createSpan({ cls: "sorted-checklists-az", text: "A–Z" });
+		const el = createSpan({ cls: "checkmate-checklists-az", text: "A–Z" });
 		el.toggleClass("is-on", this.on);
 		el.setAttribute(
 			"aria-label",
@@ -111,7 +111,7 @@ class AllWidget extends WidgetType {
 	}
 	toDOM() {
 		const label = this.section === "todo" ? "Check all" : "Uncheck all";
-		const el = createSpan({ cls: "sorted-checklists-all", text: label });
+		const el = createSpan({ cls: "checkmate-checklists-all", text: label });
 		el.setAttribute(
 			"aria-label",
 			this.section === "todo" ? "Check every item in this section" : "Uncheck every item in this section",
@@ -304,7 +304,7 @@ export function buildEditorExtension(host: ListHost) {
 				e.stopPropagation();
 				const view = this.view;
 				const from = view.state.doc.lineAt(view.posAtDOM(handle)).number - 1;
-				const indicator = view.dom.ownerDocument.body.createDiv({ cls: "sorted-checklists-drop-indicator" });
+				const indicator = view.dom.ownerDocument.body.createDiv({ cls: "checkmate-checklists-drop-indicator" });
 				const onMove = (ev: PointerEvent) => this.moveDrag(ev);
 				const onUp = (ev: PointerEvent) => this.endDrag(ev, true);
 				const onCancel = (ev: PointerEvent) => this.endDrag(ev, false);
@@ -312,7 +312,7 @@ export function buildEditorExtension(host: ListHost) {
 				handle.addEventListener("pointermove", onMove);
 				handle.addEventListener("pointerup", onUp);
 				handle.addEventListener("pointercancel", onCancel);
-				view.dom.addClass("sorted-checklists-dragging");
+				view.dom.addClass("checkmate-checklists-dragging");
 				this.drag = {
 					from,
 					handle,
@@ -323,7 +323,7 @@ export function buildEditorExtension(host: ListHost) {
 						handle.removeEventListener("pointerup", onUp);
 						handle.removeEventListener("pointercancel", onCancel);
 						indicator.remove();
-						view.dom.removeClass("sorted-checklists-dragging");
+						view.dom.removeClass("checkmate-checklists-dragging");
 					},
 				};
 			}
@@ -357,9 +357,9 @@ export function buildEditorExtension(host: ListHost) {
 						: view.documentTop + view.lineBlockAt(doc.length).bottom;
 				const content = view.contentDOM.getBoundingClientRect();
 				drag.indicator.setCssProps({
-					"--sorted-checklists-top": `${y}px`,
-					"--sorted-checklists-left": `${content.left}px`,
-					"--sorted-checklists-width": `${content.width}px`,
+					"--checkmate-checklists-top": `${y}px`,
+					"--checkmate-checklists-left": `${content.left}px`,
+					"--checkmate-checklists-width": `${content.width}px`,
 				});
 				drag.indicator.addClass("is-visible");
 			}

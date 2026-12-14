@@ -1,4 +1,4 @@
-.sorted-checklists-handle {
+.checkmate-checklists-handle {
 	display: inline-block;
 	width: 1em;
 	margin-inline-end: 0.25em;
@@ -12,22 +12,22 @@
 	transition: opacity 0.15s;
 }
 
-.cm-line:hover .sorted-checklists-handle,
-.is-mobile .sorted-checklists-handle,
-.sorted-checklists-dragging .sorted-checklists-handle {
+.cm-line:hover .checkmate-checklists-handle,
+.is-mobile .checkmate-checklists-handle,
+.checkmate-checklists-dragging .checkmate-checklists-handle {
 	opacity: 0.7;
 }
 
-.sorted-checklists-dragging,
-.sorted-checklists-dragging .sorted-checklists-handle {
+.checkmate-checklists-dragging,
+.checkmate-checklists-dragging .checkmate-checklists-handle {
 	cursor: grabbing;
 }
 
-.sorted-checklists-drop-indicator {
+.checkmate-checklists-drop-indicator {
 	position: fixed;
-	top: var(--sorted-checklists-top, 0);
-	left: var(--sorted-checklists-left, 0);
-	width: var(--sorted-checklists-width, 0);
+	top: var(--checkmate-checklists-top, 0);
+	left: var(--checkmate-checklists-left, 0);
+	width: var(--checkmate-checklists-width, 0);
 	height: 2px;
 	margin-top: -1px;
 	background-color: var(--interactive-accent);
@@ -36,11 +36,11 @@
 	display: none;
 }
 
-.sorted-checklists-drop-indicator.is-visible {
+.checkmate-checklists-drop-indicator.is-visible {
 	display: block;
 }
 
-.sorted-checklists-az {
+.checkmate-checklists-az {
 	display: inline-block;
 	margin-inline-start: 0.6em;
 	padding: 0 0.45em;
@@ -56,13 +56,13 @@
 	-webkit-user-select: none;
 }
 
-.sorted-checklists-az.is-on {
+.checkmate-checklists-az.is-on {
 	color: var(--text-on-accent);
 	background-color: var(--interactive-accent);
 	border-color: var(--interactive-accent);
 }
 
-.sorted-checklists-all {
+.checkmate-checklists-all {
 	display: inline-block;
 	margin-inline-start: 0.4em;
 	padding: 0 0.45em;
@@ -78,18 +78,18 @@
 	-webkit-user-select: none;
 }
 
-.sorted-checklists-all:hover {
+.checkmate-checklists-all:hover {
 	color: var(--text-normal);
 	background-color: var(--background-modifier-hover);
 }
 
-.sorted-checklists-suggestion {
+.checkmate-checklists-suggestion {
 	display: flex;
 	justify-content: space-between;
 	gap: 1em;
 }
 
-.sorted-checklists-suggestion-section {
+.checkmate-checklists-suggestion-section {
 	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);
 }
