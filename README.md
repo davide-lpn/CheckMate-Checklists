@@ -1,17 +1,20 @@
 # CheckMate Checklists
 
-Use any note as a **normal checklist**: write your items, drag them into the order you like, and check them off. CheckMate adds what plain checklists lack: checked items move to their own **Done** section (and come back when unchecked), each section can be sorted A to Z with one click, typing an item that already exists brings back the old one instead of adding a duplicate, and one button checks or unchecks a whole section. Made for shopping lists and anything else you go through again and again.
+Turn any note into a reusable checklist with two sections: **To do** and **Done**. Check an item and it moves to Done; uncheck it and it comes back. Each section can be kept A to Z or in your own order, and typing an item that already exists brings back the old one instead of adding a duplicate. Made for shopping lists and anything else you go through again and again.
+
+Prefer a plain checklist? Keep A to Z off (the default) and use it like any normal checklist, dragging items into whatever order you like.
 
 <!-- screenshot.gif goes here -->
 
 ## Highlights
 
-- **A normal checklist first.** By default nothing is sorted: items stay in the order you give them, and you can move them wherever you want by dragging the ⠿ handle.
-- **A to Z when you want it, per section and per note.** A small "A–Z" button next to each heading turns alphabetical sorting on or off for that section only. Sort your Done section A to Z and next week's shopping list is easy to scan, while To do keeps your own order.
+- **Both sections stay tidy.** Not only the open items: the Done section is sorted too, so next week's shopping list is easy to scan.
+- **A to Z or your own order, per section and per note.** A small "A–Z" button next to each heading switches sorting on or off, just for that section of that note.
 - **No duplicates.** While you type a new item, the plugin suggests items already in the list (in either section). Pick one and the existing item moves to where you are, with its sub-items. Typing the exact same text merges it too.
 - **Drag and drop anywhere,** even across sections: dropping an item into Done checks it, dropping it into To do unchecks it.
 - **Check all / Uncheck all** buttons for each section: finish a list in one tap, or reset it for the next trip.
 - **Works the same on desktop and mobile,** with touch-friendly drag handles.
+- **Or just a normal checklist.** With A to Z off (the default), nothing is reordered for you: items stay where you put them, and you move them by dragging.
 - **Plain Markdown.** Your note stays a normal checklist with two headings and two properties. Turn the plugin off and nothing is lost.
 
 ## How it looks
@@ -19,12 +22,12 @@ Use any note as a **normal checklist**: write your items, drag them into the ord
 ```markdown
 ---
 list: sorted
-sort-todo: false   # To do: your own order
-sort-done: true    # Done: A to Z
+sort-todo: true
+sort-done: true
 ---
 ## To do
-- [ ] Bread
 - [ ] Apples
+- [ ] Bread
 
 ## Done
 - [x] Milk

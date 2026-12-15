@@ -3,7 +3,7 @@
 	"name": "CheckMate Checklists",
 	"version": "0.6.1",
 	"minAppVersion": "1.8.0",
-	"description": "Use notes as normal checklists you can reorder by dragging, or sort any section A to Z. Checked items move to a Done section, autocomplete avoids duplicates, and one tap checks or unchecks a whole section.",
+	"description": "Turn notes into reusable checklists: checked items move to a Done section, each section sorted A to Z, autocomplete avoids duplicates, and one tap checks all. Or use it as a normal checklist and drag items into your own order.",
 	"author": "Davide",
 	"fundingUrl": "https://paypal.me/davidealpini",
 	"isDesktopOnly": false
