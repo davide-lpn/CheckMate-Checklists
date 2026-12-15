@@ -1,13 +1,13 @@
 # CheckMate Checklists
 
-Turn any note into a reusable checklist with two sections: **To do** and **Done**. Check an item and it moves to Done; uncheck it and it comes back. Each section can be kept A to Z or in your own order, and typing an item that already exists brings back the old one instead of adding a duplicate. Made for shopping lists and anything else you go through again and again.
+Use any note as a **normal checklist**: write your items, drag them into the order you like, and check them off. CheckMate adds what plain checklists lack: checked items move to their own **Done** section (and come back when unchecked), each section can be sorted A to Z with one click, typing an item that already exists brings back the old one instead of adding a duplicate, and one button checks or unchecks a whole section. Made for shopping lists and anything else you go through again and again.
 
 <!-- screenshot.gif goes here -->
 
 ## Highlights
 
-- **Both sections stay tidy.** Not only the open items: the Done section is sorted too, so next week's shopping list is easy to scan.
-- **A to Z or your own order, per section and per note.** A small "A–Z" button next to each heading switches sorting on or off, just for that section of that note.
+- **A normal checklist first.** By default nothing is sorted: items stay in the order you give them, and you can move them wherever you want by dragging the ⠿ handle.
+- **A to Z when you want it, per section and per note.** A small "A–Z" button next to each heading turns alphabetical sorting on or off for that section only. Sort your Done section A to Z and next week's shopping list is easy to scan, while To do keeps your own order.
 - **No duplicates.** While you type a new item, the plugin suggests items already in the list (in either section). Pick one and the existing item moves to where you are, with its sub-items. Typing the exact same text merges it too.
 - **Drag and drop anywhere,** even across sections: dropping an item into Done checks it, dropping it into To do unchecks it.
 - **Check all / Uncheck all** buttons for each section: finish a list in one tap, or reset it for the next trip.
@@ -19,12 +19,12 @@ Turn any note into a reusable checklist with two sections: **To do** and **Done*
 ```markdown
 ---
 list: sorted
-sort-todo: true
-sort-done: true
+sort-todo: false   # To do: your own order
+sort-done: true    # Done: A to Z
 ---
 ## To do
-- [ ] Apples
 - [ ] Bread
+- [ ] Apples
 
 ## Done
 - [x] Milk
