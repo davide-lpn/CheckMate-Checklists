@@ -1,9 +1,9 @@
 {
 	"id": "checkmate-checklists",
 	"name": "CheckMate Checklists",
-	"version": "0.6.1",
+	"version": "0.6.2",
 	"minAppVersion": "1.8.0",
-	"description": "Turn notes into reusable checklists: checked items move to a Done section, each section sorted A to Z, autocomplete avoids duplicates, and one tap checks all. Or use it as a normal checklist and drag items into your own order.",
+	"description": "Turn notes into reusable checklists: checked items move to a Done section, each section sorted A to Z, autocomplete avoids duplicates, one tap checks all. Or use it as a normal checklist and drag items into your own order. Mobile ready.",
 	"author": "Davide",
 	"fundingUrl": "https://paypal.me/davidealpini",
 	"isDesktopOnly": false
