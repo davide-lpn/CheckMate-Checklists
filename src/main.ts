@@ -161,7 +161,9 @@ export default class SortedChecklistsPlugin extends Plugin {
 		const opts = this.sortOptions(file);
 		// A new item typed with the same text as an existing one replaces the existing one (no duplicates).
 		const merged = known ? mergeDuplicates(oldText, opts, known) : null;
-		const result = sortChecklist(merged?.text ?? oldText, opts, merged?.known ?? known);
+		const cursorLine = editor.getCursor().line;
+		const keepLine = merged ? merged.lineMap[cursorLine] : cursorLine;
+		const result = sortChecklist(merged?.text ?? oldText, opts, merged?.known ?? known, keepLine);
 		if (result.text === oldText) return false;
 		const lineMap = merged ? merged.lineMap.map((m) => (m >= 0 ? (result.lineMap[m] ?? -1) : -1)) : result.lineMap;
 		applyLines(editor, oldText, result.text, lineMap);

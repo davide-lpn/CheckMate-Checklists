@@ -38,6 +38,7 @@ sort-done: true
 - **Sorting:** A to Z ignores case and accents, and numbers sort naturally (2 before 10). The choice is saved in the note's properties `sort-todo` and `sort-done` (`true` = A to Z).
 - **Your own order:** with A to Z off, the plugin keeps the order you set. New items, and items arriving from the other section, go to the top.
 - **Sub-items** always move with their parent item.
+- **Always ready to type:** an empty section always shows one empty item, so you can start typing (with suggestions) straight away. Other empty items are tidied away.
 - **No jumping while you type:** a new or edited item is placed when you leave the line.
 - **Undo:** check all, uncheck all and every move can be undone with Ctrl/Cmd+Z.
 - **Safe:** notes without the list property are never touched.

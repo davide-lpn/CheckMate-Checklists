@@ -20,9 +20,19 @@ test("sorts both sections and moves items", () => {
   assert.equal(s(expected), expected); // idempotent
 });
 
-test("children move with parent, empty item stays last, extras kept", () => {
+test("children move with parent, empty item at cursor stays last, extras kept", () => {
   const input = ["## To do", "- [ ] ", "- [ ] b", "  - note on b", "- [ ] a", "", "Some text", "", "## Done", ""].join("\n");
-  assert.equal(s(input), ["## To do", "- [ ] a", "- [ ] b", "  - note on b", "- [ ] ", "", "Some text", "", "## Done", ""].join("\n"));
+  assert.equal(sortChecklist(input, opts, undefined, 1).text,
+    ["## To do", "- [ ] a", "- [ ] b", "  - note on b", "- [ ] ", "", "Some text", "", "## Done", "- [x] ", ""].join("\n"));
+  // Not at the cursor: the empty item is tidied away.
+  assert.equal(s(input), ["## To do", "- [ ] a", "- [ ] b", "  - note on b", "", "Some text", "", "## Done", "- [x] ", ""].join("\n"));
+});
+
+test("empty sections get one ready empty item, extra empties collapse", () => {
+  assert.equal(s("## To do\n\n## Done\n- [x] a"), "## To do\n- [ ] \n\n## Done\n- [x] a");
+  assert.equal(s("## To do\n- [ ] \n- [ ] \n\n## Done\n- [x] a"), "## To do\n- [ ] \n\n## Done\n- [x] a");
+  const ready = "## To do\n- [ ] \n\n## Done\n- [x] ";
+  assert.equal(s(ready), ready);
 });
 
 test("creates Done section when missing", () => {
@@ -41,7 +51,7 @@ test("no headings: untouched", () => {
 test("other sections untouched, line map", () => {
   const input = "## To do\n- [ ] b\n- [ ] a\n\n## Done\n\n## Notes\n- [ ] z\n- [ ] y";
   const r = sortChecklist(input, opts);
-  assert.equal(r.text, "## To do\n- [ ] a\n- [ ] b\n\n## Done\n\n## Notes\n- [ ] z\n- [ ] y");
+  assert.equal(r.text, "## To do\n- [ ] a\n- [ ] b\n\n## Done\n- [x] \n\n## Notes\n- [ ] z\n- [ ] y");
   assert.equal(r.lineMap[1], 2);
   assert.equal(r.lineMap[2], 1);
 });
@@ -57,8 +67,8 @@ test("manual: arrivals go to the top, others keep order", () => {
 test("manual: new items go to the top, empty item stays, known items keep order", () => {
   const input = ["## To do", "- [ ] c", "- [ ] a", "- [ ] new", "- [ ] ", "", "## Done"].join("\n");
   const known = new Set([1, 2]);
-  assert.equal(sortChecklist(input, manual, known).text,
-    ["## To do", "- [ ] new", "- [ ] c", "- [ ] a", "- [ ] ", "", "## Done"].join("\n"));
+  assert.equal(sortChecklist(input, manual, known, 4).text,
+    ["## To do", "- [ ] new", "- [ ] c", "- [ ] a", "- [ ] ", "", "## Done", "- [x] "].join("\n"));
 });
 
 test("mixed: To do A-Z, Done manual", () => {
@@ -85,11 +95,11 @@ import { setSectionChecked } from "../src/sort.ts";
 test("check all / uncheck all per section", () => {
   const t = ["## To do", "- [ ] b", "  - [ ] child", "- [ ] a", "", "## Done", "- [x] c", "", "## Notes", "- [ ] z"].join("\n");
   const all = setSectionChecked(t, "todo", manual);
-  assert.equal(all.text, ["## To do", "", "## Done", "- [x] b", "  - [ ] child", "- [x] a", "- [x] c", "", "## Notes", "- [ ] z"].join("\n"));
+  assert.equal(all.text, ["## To do", "- [ ] ", "", "## Done", "- [x] b", "  - [ ] child", "- [x] a", "- [x] c", "", "## Notes", "- [ ] z"].join("\n"));
   const back = setSectionChecked(all.text, "done", manual);
-  assert.equal(back.text, ["## To do", "- [ ] b", "  - [ ] child", "- [ ] a", "- [ ] c", "", "## Done", "", "## Notes", "- [ ] z"].join("\n"));
+  assert.equal(back.text, ["## To do", "- [ ] b", "  - [ ] child", "- [ ] a", "- [ ] c", "", "## Done", "- [x] ", "", "## Notes", "- [ ] z"].join("\n"));
   const az = setSectionChecked(t, "todo", { ...manual, doneAZ: true });
-  assert.equal(az.text.split("\n").slice(3, 7).join("|"), "- [x] a|- [x] b|  - [ ] child|- [x] c");
+  assert.equal(az.text.split("\n").slice(4, 8).join("|"), "- [x] a|- [x] b|  - [ ] child|- [x] c");
 });
 
 import { findMatches, pullExisting, mergeDuplicates } from "../src/sort.ts";

@@ -145,6 +145,23 @@ export function hasSections(text: string, opts: SortOptions): boolean {
 	return !!(findSection(lines, 0, opts.todoHeading) || findSection(lines, 0, opts.doneHeading));
 }
 
+/** An item with no text and no children: the line you are about to type in. */
+function isBlankItem(it: Item): boolean {
+	return it.key === "" && it.lines.length === 1;
+}
+
+/**
+ * Keeps exactly one empty item in a section that has no items (adding one when needed), so you
+ * can start typing right away. In a section with items, drops empty items except the one at the
+ * cursor (`keepLine`).
+ */
+function withReadyItem(items: Item[], status: string, keepLine?: number): Item[] {
+	const atCursor = (it: Item) => keepLine !== undefined && it.lines[0].orig === keepLine;
+	if (items.some((it) => !isBlankItem(it))) return items.filter((it) => !isBlankItem(it) || atCursor(it));
+	if (items.length) return [items.find(atCursor) ?? items[0]];
+	return [{ lines: [{ text: `- [${status}] `, orig: -1 }], done: status !== " ", key: "" }];
+}
+
 /**
  * Order for a section that is not sorted A to Z: items that just arrived from the other section
  * and new items (not in `known`) go to the top, everything else keeps its order.
@@ -160,8 +177,11 @@ function manualOrder(stayers: Item[], arrivals: Item[], known?: Set<number>): It
  * Sorts a checklist note.
  * `known` holds the line indices of items that already existed at the last sort; any other item
  * counts as new. Leave it out to treat every item as known.
+ * `keepLine` is the line the cursor is on: an empty item there is kept even when its section has
+ * other items (you are about to type in it). Other empty items are removed, except that a section
+ * with no items always keeps (or gets) one empty item, ready to type in.
  */
-export function sortChecklist(text: string, opts: SortOptions, known?: Set<number>): SortResult {
+export function sortChecklist(text: string, opts: SortOptions, known?: Set<number>, keepLine?: number): SortResult {
 	const input = text.split("\n");
 	const identity = input.map((_, i) => i);
 	const lines: Line[] = input.map((t, i) => ({ text: t, orig: i }));
@@ -191,6 +211,8 @@ export function sortChecklist(text: string, opts: SortOptions, known?: Set<numbe
 		opts.doneAZ === false
 			? manualOrder(inDone.filter((it) => it.done), inTodo.filter((it) => it.done), known)
 			: sortItems([...inTodo, ...inDone].filter((it) => it.done), collator);
+	const openList = withReadyItem(openItems, " ", keepLine);
+	const doneList = withReadyItem(doneItems, "x", keepLine);
 
 	const out: Line[] = [];
 	const emptyBody: ParsedBody = { preamble: [], items: [], extras: [], trailingBlanks: 0 };
@@ -203,13 +225,13 @@ export function sortChecklist(text: string, opts: SortOptions, known?: Set<numbe
 		const firstIsTodo = first === todo;
 		out.push(...lines.slice(0, first.headingIdx + 1));
 		out.push(
-			...renderBody(firstIsTodo ? todoBody! : doneBody!, firstIsTodo ? openItems : doneItems, true),
+			...renderBody(firstIsTodo ? todoBody! : doneBody!, firstIsTodo ? openList : doneList, true),
 		);
 		out.push(...lines.slice(first.end, second.headingIdx + 1));
 		out.push(
 			...renderBody(
 				firstIsTodo ? doneBody! : todoBody!,
-				firstIsTodo ? doneItems : openItems,
+				firstIsTodo ? doneList : openList,
 				second.end < lines.length,
 			),
 		);
@@ -218,24 +240,24 @@ export function sortChecklist(text: string, opts: SortOptions, known?: Set<numbe
 		// Only "To do" exists: create "Done" right after it when something is checked.
 		const hasNext = todo.end < lines.length;
 		out.push(...lines.slice(0, todo.headingIdx + 1));
-		if (doneItems.length) {
-			out.push(...renderBody(todoBody!, openItems, true));
+		if (doneList.length) {
+			out.push(...renderBody(todoBody!, openList, true));
 			out.push(doneHeadingLine());
-			out.push(...renderBody(emptyBody, doneItems, hasNext));
+			out.push(...renderBody(emptyBody, doneList, hasNext));
 		} else {
-			out.push(...renderBody(todoBody!, openItems, hasNext));
+			out.push(...renderBody(todoBody!, openList, hasNext));
 		}
 		out.push(...lines.slice(todo.end));
 	} else if (done) {
 		// Only "Done" exists: create "To do" just before it when something is unchecked.
 		out.push(...lines.slice(0, done.headingIdx));
-		if (openItems.length) {
+		if (openList.length) {
 			if (out.length && out[out.length - 1].text.trim() !== "") out.push({ text: "", orig: -1 });
 			out.push(todoHeadingLine());
-			out.push(...renderBody(emptyBody, openItems, true));
+			out.push(...renderBody(emptyBody, openList, true));
 		}
 		out.push(lines[done.headingIdx]);
-		out.push(...renderBody(doneBody!, doneItems, done.end < lines.length));
+		out.push(...renderBody(doneBody!, doneList, done.end < lines.length));
 		out.push(...lines.slice(done.end));
 	}
 
